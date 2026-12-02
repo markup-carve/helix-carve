@@ -205,6 +205,9 @@
 (symbol) @string.special.symbol
 
 (extension_inline) @function.macro
+(leaf_extension) @function.macro
+(leaf_extension_marker_begin) @punctuation.special
+(extension_name) @function.macro
 
 ; --- Reserved include directive -----------------------------------------------
 ; PART 9 SS19 (markup-carve/carve#291). `{{ path #section @key:value }}` is
@@ -525,3 +528,6 @@
 
 (extension_inline
   content: (content) @string)
+
+(leaf_extension
+  label: (content) @string)
