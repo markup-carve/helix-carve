@@ -93,6 +93,16 @@ const CASES = [
     { name: 'the attribute list inside a cell marker run', source: '|{> .x} a |\n', at: [0, 4], expect: 'property' },
     { name: 'an inline note closer', source: 'x ^[a note] c\n', at: [0, 10], expect: 'punctuation.bracket' },
     { name: 'inline extension content', source: 'a :abbr[HTML] b\n', at: [0, 8], expect: 'string' },
+    /*
+     * The leaf extension line (markup-carve/carve#7274, C2-B-238) and a div
+     * name glued to its fence (markup-carve/carve#7271, C2-B-119).
+     */
+    { name: 'a leaf extension marker', source: '::youtube[abc]{width=640}\n', at: [0, 0], expect: 'punctuation.special' },
+    { name: 'a leaf extension name', source: '::youtube[abc]{width=640}\n', at: [0, 2], expect: 'function.macro' },
+    { name: 'a leaf extension label', source: '::youtube[abc]{width=640}\n', at: [0, 10], expect: 'string' },
+    { name: 'a leaf extension attribute key', source: '::youtube[abc]{width=640}\n', at: [0, 15], expect: 'attribute' },
+    { name: 'control: a leaf line with trailing text is prose', source: '::a[x] y\n', at: [0, 0], expect: null },
+    { name: 'a glued div name', source: ':::note\nx\n:::\n', at: [0, 3], expect: 'type' },
     {
         name: 'a bare figure opener is a composite figure',
         source: '::: figure\n![one](a.png)\n^ (a) One\n:::\n^ Figure #: Group caption\n',
