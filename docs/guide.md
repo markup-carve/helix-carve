@@ -61,7 +61,7 @@ language-servers = ["carve-lsp"]
 
 [[grammar]]
 name = "carve"
-source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "333ae69c00b47ee0c071e9bd444ce2cec906314c" }
+source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "9d3b2f7f2699946f26ff683a66fef1ae64f02174" }
 ```
 
 > The `rev` pins a known-good grammar commit. Bump it when you want a newer
