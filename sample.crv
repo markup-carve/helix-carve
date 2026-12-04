@@ -78,3 +78,11 @@ Multiple lines are ignored.
 A braced highlight {=marked=} and raw output `<kbd>K</kbd>`{=html}.
 
 %% #endregion
+
+== Leaf extension lines
+
+::youtube[dQw4w9WgXcQ]{title="Never gonna give you up" width=640}
+
+:::note
+A div name glued to its fence.
+:::

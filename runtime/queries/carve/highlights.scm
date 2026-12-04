@@ -205,6 +205,9 @@
 (symbol) @string.special.symbol
 
 (extension_inline) @function.macro
+(leaf_extension) @function.macro
+(leaf_extension_marker_begin) @punctuation.special
+(extension_name) @function.macro
 
 ; --- Reserved include directive -----------------------------------------------
 ; PART 9 SS19 (markup-carve/carve#291). `{{ path #section @key:value }}` is
@@ -231,6 +234,26 @@
 (include_option_name) @variable.parameter
 (include_option_separator) @punctuation.delimiter
 (include_option_value) @constant
+
+; Snippet names and markers follow C2-B-236 and C2-I-128.
+(snippet_name) @variable
+
+(snippet_use
+  [
+    "{{"
+    "$"
+    "}}"
+  ] @punctuation.special)
+
+(snippet_definition
+  [
+    "{$"
+    "}"
+    "{"
+  ] @punctuation.special)
+
+(snippet_definition
+  ":" @punctuation.delimiter)
 
 (mention) @constant
 (tag) @tag
@@ -505,3 +528,6 @@
 
 (extension_inline
   content: (content) @string)
+
+(leaf_extension
+  label: (content) @string)

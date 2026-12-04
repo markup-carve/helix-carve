@@ -14,7 +14,7 @@ Helix highlights Carve 0.2.
 
 ### Breaking
 
-- Helix highlights Carve 0.2 and no longer Carve 0.1. The `[[grammar]]` source loads tree-sitter-carve from the repository root, where the 0.2 grammar now lives, and drops `subpath = "v2"`. Remove the subpath from a merged `languages.toml` and rebuild the grammar (#87, #93).
+- Helix highlights Carve 0.2 and no longer Carve 0.1. The `[[grammar]]` source loads tree-sitter-carve from the repository root, where the 0.2 grammar now lives, and drops `subpath = "v2"`. Remove the subpath from a merged `languages.toml` and rebuild the grammar (#87, #93, #94).
 - The queries drop the nodes Carve 0.2 removed: substitutions, the GFM separator row, the `+` list continuation, `{loose}` and the citation group (#87, #96).
 
 ### Improvements
@@ -26,6 +26,8 @@ Helix highlights Carve 0.2.
 - `spellcheck.scm` gives Mitos the regions to spell-check; Helix ignores the file (#100).
 - `block-comment-tokens` sets `{% %}` as the block comment pair (#100).
 - The guide has a Mitos section, including the `spelling.languages` setting and why it must stay out of a Helix `languages.toml` (#100).
+- Snippet definitions (`{$name}: value`) and uses (`{{ $name }}`) get captures, and definitions are listed as symbols (#105).
+- Leaf extension lines (`::youtube[ID]{width=640}`) and glued div names (`:::note`) are highlighted (#107).
 
 **Full Changelog**: https://github.com/markup-carve/helix-carve/compare/0.1.10...0.2.0
 
