@@ -8,6 +8,8 @@ Releases before 0.1.5 are described on the
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-27
+
 Helix highlights Carve 0.2.
 
 ### Breaking
@@ -26,6 +28,8 @@ Helix highlights Carve 0.2.
 - The guide has a Mitos section, including the `spelling.languages` setting and why it must stay out of a Helix `languages.toml` (#100).
 - Snippet definitions (`{$name}: value`) and uses (`{{ $name }}`) get captures, and definitions are listed as symbols (#105).
 - Leaf extension lines (`::youtube[ID]{width=640}`) and glued div names (`:::note`) are highlighted (#107).
+
+**Full Changelog**: https://github.com/markup-carve/helix-carve/compare/0.1.10...0.2.0
 
 ## [0.1.10] - 2026-11-12
 

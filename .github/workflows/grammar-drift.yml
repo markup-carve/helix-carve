@@ -11,7 +11,7 @@ name: Grammar drift
 # could not parse without an ERROR node at all.
 #
 # Upstream moving is work, not a failure of this repo (carve#2706), so a pin
-# behind main opens or updates one re-vendor pull request and the run stays
+# behind the newest grammar release opens or updates one re-vendor pull request and the run stays
 # green. It goes red only when the check itself cannot do its job: an invalid
 # pin, a missing BUMP_TOKEN, or a push that fails. BUMP_TOKEN is a fine-grained
 # PAT rather than the default token, because a pull request the default token
@@ -52,7 +52,7 @@ jobs:
           path: tree-sitter-carve
           fetch-depth: 0
 
-      - name: Compare the pinned revision against tree-sitter-carve main
+      - name: Compare the pinned revision against the newest grammar release
         id: pin
         env:
           REV_OVERRIDE: ${{ inputs.rev }}
@@ -60,13 +60,12 @@ jobs:
 
       - name: Open or update the re-vendor pull request
         id: revendor
-        if: steps.pin.outputs.behind != '0' && inputs.rev == '' && github.ref_name == github.event.repository.default_branch
+        if: steps.pin.outputs.rev != steps.pin.outputs.head && inputs.rev == '' && github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ secrets.BUMP_TOKEN }}
           REPO: ${{ github.repository }}
           OLD: ${{ steps.pin.outputs.rev }}
           NEW: ${{ steps.pin.outputs.head }}
-          BEHIND: ${{ steps.pin.outputs.behind }}
           BASE: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
@@ -93,19 +92,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -B "${branch}"
-          sed -i "s/${OLD}/${NEW}/g" languages.toml README.md
+          sed -i "s/${OLD}/${NEW}/g" languages.toml README.md docs/guide.md
           git commit -q -am "chore: move the grammar pin to tree-sitter-carve ${short}"
           git push -q --force "${remote}" "${branch}"
 
           {
-            echo "Moves the \`languages.toml\` grammar pin from \`${OLD:0:7}\` to tree-sitter-carve main \`${short}\`, ${BEHIND} commit(s) ahead."
+            echo "Moves the \`languages.toml\` grammar pin from \`${OLD:0:7}\` to the newest tree-sitter-carve release commit \`${short}\`."
             echo
             echo "Opened by the scheduled grammar-drift job. CI builds the new revision and checks the queries against it; a red run here means the queries name a node the grammar changed."
             echo
             echo "Upstream commits in this move:"
             echo
             echo '```text'
-            git -C tree-sitter-carve log --format='%h %s' "${OLD}..${NEW}"
+            git -C tree-sitter-carve log --format='%h %s' "${OLD}...${NEW}"
             echo '```'
           } > "${RUNNER_TEMP}/body.md"
 
