@@ -44,7 +44,7 @@ language-servers = ["carve-lsp"]
 
 [[grammar]]
 name = "carve"
-source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "21dffb26e0604786d90d32d996b0f59589ac6158" }
+source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "8cc068d88506096d65c1c911f506fad18d6ab66c" }
 
 # Local (path) form -- use this for offline grammar development:
 # [[grammar]]
