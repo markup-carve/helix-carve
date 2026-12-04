@@ -171,10 +171,12 @@ jobs:
           set -eu
           toml_rev=$(grep -oE 'rev = "[0-9a-f]{40}"' languages.toml | grep -oE '[0-9a-f]{40}' | head -1)
           readme_rev=$(grep -oE 'rev = "[0-9a-f]{40}"' README.md | grep -oE '[0-9a-f]{40}' | head -1)
+          guide_rev=$(grep -oE 'rev = "[0-9a-f]{40}"' docs/guide.md | grep -oE '[0-9a-f]{40}' | head -1)
           echo "languages.toml: ${toml_rev}"
           echo "README.md:      ${readme_rev}"
-          if [ "${toml_rev}" != "${readme_rev}" ]; then
-            echo "::error::README.md pins ${readme_rev} but languages.toml pins ${toml_rev}"
+          echo "docs/guide.md:  ${guide_rev}"
+          if [ "${toml_rev}" != "${readme_rev}" ] || [ "${toml_rev}" != "${guide_rev}" ]; then
+            echo "::error::install examples do not match languages.toml"
             exit 1
           fi
 
@@ -185,11 +187,12 @@ jobs:
           path: tree-sitter-carve
           fetch-depth: 0
 
-      # The pinned rev must be a commit that is ON tree-sitter-carve main. A pin
+      # The pinned rev must be the commit of the newest grammar release tag and
+      # a commit that is ON tree-sitter-carve main. A pin
       # taken from an unmerged or rewritten branch builds here, because the
       # commit is still fetchable, and stops building for a reader the moment the
       # branch is deleted. The repository's own script makes that judgement.
-      - name: The grammar pin is a commit on tree-sitter-carve main
+      - name: The grammar pin matches the newest tree-sitter-carve release
         run: ./scripts/check-grammar-pin.sh tree-sitter-carve
 
   grammar:
