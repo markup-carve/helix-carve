@@ -304,6 +304,10 @@ jobs:
         run: |
           # Re-checked under the approval: `main` can move while a run waits for
           # a reviewer, and the gates measured the commit that was current then.
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "::error::main moved while this run waited for approval. Re-run the workflow."
+            exit 1
+          fi
           count="$(grep -cE "^## \[?${VER//./\\.}\]? - [0-9]{4}-[0-9]{2}-[0-9]{2}" CHANGELOG.md || true)"
           if [ "$count" != "1" ]; then
             echo "::error::CHANGELOG.md no longer carries exactly one dated ${VER} section."
