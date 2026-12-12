@@ -361,10 +361,10 @@ const CASES = [
         under: true,
     },
     {
-        name: 'a deprecated glued alignment marker is plain',
+        name: 'a deprecated glued alignment is still header text',
         source: '|= Name |=> Score |\n| a | b |\n',
         at: [0, 9],
-        expect: null,
+        expect: 'markup.heading',
     },
     {
         name: 'control: a body cell is not a heading',
