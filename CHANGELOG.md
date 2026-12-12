@@ -10,7 +10,7 @@ Releases before 0.1.5 are described on the
 
 ## [0.2.1] - 2026-12-12
 
-- Pin the merged tree-sitter-carve 0.2.1 grammar and color its twelve complete arrows, exact comparison signs and valid column-zero continuation markers. Rebuild the grammar after installing.
+- Pin the merged tree-sitter-carve 0.2.1 grammar and color its twelve complete arrows, exact comparison signs and valid column-zero continuation markers. Rebuild the grammar after installing (#115).
 
 **Full Changelog**: https://github.com/markup-carve/helix-carve/compare/0.2.0...0.2.1
 
