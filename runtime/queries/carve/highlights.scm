@@ -162,6 +162,8 @@
 
 (list_marker_description) @markup.list.numbered
 
+(list_continuation_marker) @punctuation.special
+
 (list_marker_task
   (unchecked)) @markup.list.unchecked
 
@@ -185,6 +187,10 @@
   (em_dash)
   (quotation_marks)
 ] @punctuation.special
+
+; C2-I-115 and C2-I-117 color only complete arrow and comparison runs.
+([(operator_run) (braced_operator_run)] @punctuation.special
+  (#match? @punctuation.special "^[<]---[>]$|^[<]--[>]$|^[<]---$|^[<]--$|^---[>]$|^--[>]$|^[<][=][=][=][>]$|^[<][=][=][>]$|^[<][=][=][=]$|^[<][=][=]$|^[=][=][=][>]$|^[=][=][>]$|^![=]$|^[<][=]$|^[>][=]$"))
 
 ; --- Escapes / line breaks ----------------------------------------------------
 [
