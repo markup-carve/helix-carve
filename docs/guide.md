@@ -61,7 +61,7 @@ language-servers = ["carve-lsp"]
 
 [[grammar]]
 name = "carve"
-source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "f49784d1eb39e5835ea9bd9dd889645812728cad" }
+source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "acb8cdca3f80eaea56d4571d09e556029524d87e" }
 ```
 
 > The `rev` pins the commit of the merged tree-sitter-carve 0.2.1 grammar. Bump it when you want a newer

@@ -15,7 +15,7 @@ Carve 0.2 support for Helix, using the Tree-sitter Carve revision pinned in `lan
 
 ## Install
 
-Merge this repository’s [`languages.toml`](languages.toml) into `~/.config/helix/languages.toml`, then install its queries and build the grammar as shown in the [guide](docs/guide.md#install). The grammar pin is `rev = "f49784d1eb39e5835ea9bd9dd889645812728cad"`, matching `languages.toml` and the merged tree-sitter-carve 0.2.1 grammar.
+Merge this repository’s [`languages.toml`](languages.toml) into `~/.config/helix/languages.toml`, then install its queries and build the grammar as shown in the [guide](docs/guide.md#install). The grammar pin is `rev = "acb8cdca3f80eaea56d4571d09e556029524d87e"`, matching `languages.toml` and the merged tree-sitter-carve 0.2.1 grammar.
 
 ## Usage
 

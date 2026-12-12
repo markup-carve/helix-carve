@@ -190,7 +190,7 @@
 
 ; C2-I-115 and C2-I-117 color only complete arrow and comparison runs.
 ([(operator_run) (braced_operator_run)] @punctuation.special
-  (#match? @punctuation.special "^(?:<--->|<-->|<---|<--|--->|-->|<===>|<==>|<===|<==|===>|==>|!=|<=|>=)$"))
+  (#match? @punctuation.special "^[<]---[>]$|^[<]--[>]$|^[<]---$|^[<]--$|^---[>]$|^--[>]$|^[<][=][=][=][>]$|^[<][=][=][>]$|^[<][=][=][=]$|^[<][=][=]$|^[=][=][=][>]$|^[=][=][>]$|^![=]$|^[<][=]$|^[>][=]$"))
 
 ; --- Escapes / line breaks ----------------------------------------------------
 [
