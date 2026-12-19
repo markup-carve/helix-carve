@@ -57,6 +57,10 @@ include directive stays literal in the core, and its selector is not a tag.
 def greet(name):
     return f"hello {name}"
 ```
+
+```js {#greet .example}
+console.log("hello");
+```
 %%%
 A fenced comment block.
 Multiple lines are ignored.

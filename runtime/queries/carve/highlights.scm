@@ -339,6 +339,10 @@
 (block_attribute
   ["{" "}"] @punctuation.bracket)
 
+; The attribute run that ends a fence or div opener (C2-B-254).
+(opener_attributes
+  ["{" "}"] @punctuation.bracket)
+
 ; A `.foo` in an attribute block, and the colon fence's TYPE WORD. The second
 ; used to be spelled `class_name` too, which is what the attribute rule is
 ; called - `admonition_type` is the construct the fence actually opens.
@@ -401,6 +405,32 @@
   . [(block_attribute) (block_quote_marker)]*
   . (table language: (language) @_language))
   (#eq? @attribute.builtin "table")
+  (#any-of? @_language "csv" "tsv"))
+
+; `{table}` at the end of a csv or tsv fence opener makes a table too (C2-B-255).
+((table
+  language: (language) @_language
+  attributes: (opener_attributes
+    (args (boolean_attribute) @attribute.builtin)))
+  (#eq? @attribute.builtin "table")
+  (#any-of? @_language "csv" "tsv"))
+
+; `{table=""}` is the same table key with an empty value, above the fence or
+; on its opener.
+((_
+  (block_attribute args: (args (key_value key: (key) @attribute.builtin value: (value) @_value)))
+  . [(block_attribute) (block_quote_marker)]*
+  . (table language: (language) @_language))
+  (#eq? @attribute.builtin "table")
+  (#any-of? @_value "\"\"" "''")
+  (#any-of? @_language "csv" "tsv"))
+
+((table
+  language: (language) @_language
+  attributes: (opener_attributes
+    (args (key_value key: (key) @attribute.builtin value: (value) @_value))))
+  (#eq? @attribute.builtin "table")
+  (#any-of? @_value "\"\"" "''")
   (#any-of? @_language "csv" "tsv"))
 
 ; A CSV or TSV code include renders as a table under `{table}` too

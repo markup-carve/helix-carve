@@ -3,7 +3,7 @@
 # Merge this into your ~/.config/helix/languages.toml (or the languages.toml in
 # your $HELIX_RUNTIME). See README.md for full install steps.
 #
-# The [[grammar]] source below pins the merged tree-sitter-carve 0.2.1 commit.
+# The [[grammar]] source below pins the merged tree-sitter-carve 0.2.2 commit.
 # It points at the Carve 0.2 grammar of
 # tree-sitter-carve. For offline grammar development against a local checkout,
 # swap the `source` line for the path form (shown commented out underneath).
@@ -45,7 +45,7 @@ language-servers = ["carve-lsp"]
 
 [[grammar]]
 name = "carve"
-source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "dd6156525a2cf87cd6cf8dc239c03976a9de341d" }
+source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "666cc4e938886c028022036bc9a052f9bb631dd1" }
 
 # Local (path) form -- use this for offline grammar development:
 # [[grammar]]
