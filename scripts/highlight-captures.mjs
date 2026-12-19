@@ -82,6 +82,19 @@ const CASES = [
     { name: 'table above a quoted csv code include', source: '> {table}\n> {{ data.csv @code:csv }}\n', at: [0, 3], expect: 'attribute.builtin' },
     { name: 'table above a code include of another language', source: '{table}\n{{ a.js @code:js }}\n', at: [0, 1], expect: 'attribute' },
     { name: 'table above a plain csv include', source: '{table}\n{{ data.csv }}\n', at: [0, 1], expect: 'attribute' },
+    /*
+     * The attribute run at the end of a fence or div opener (tree-sitter-carve
+     * 0.2.2, C2-B-254 and C2-B-255).
+     */
+    { name: 'a fence opener attribute brace', source: '```js {.x #y}\ncode\n```\n', at: [0, 6], expect: 'punctuation.bracket' },
+    { name: 'a fence opener attribute class', source: '```js {.x #y}\ncode\n```\n', at: [0, 7], expect: 'type' },
+    { name: 'a fence opener attribute id', source: '```js {.x #y}\ncode\n```\n', at: [0, 10], expect: 'tag' },
+    { name: 'a fence opener attribute closing brace', source: '```js {.x #y}\ncode\n```\n', at: [0, 12], expect: 'punctuation.bracket' },
+    { name: 'a div opener attribute brace', source: '::: note {#n}\nx\n:::\n', at: [0, 9], expect: 'punctuation.bracket' },
+    { name: 'a fence opener key', source: '```js {k=v}\ncode\n```\n', at: [0, 7], expect: 'attribute' },
+    { name: 'table on a csv opener', source: '```csv {table}\na,b\n```\n', at: [0, 8], expect: 'attribute.builtin' },
+    { name: 'table on a tsv opener', source: '```tsv {table}\na\tb\n```\n', at: [0, 8], expect: 'attribute.builtin' },
+    { name: 'table on another language opener', source: '```python {table}\nx\n```\n', at: [0, 11], expect: 'attribute' },
     { name: 'abbr above prose', source: '{abbr=x}\ntext\n', at: [0, 1], expect: 'attribute' },
     { name: 'a continuation row marker', source: '| a | b |\n+ c | d |\n', at: [1, 0], expect: 'operator' },
     { name: 'a continuation row pipe', source: '| a | b |\n+ c | d |\n', at: [1, 4], expect: 'punctuation.special' },

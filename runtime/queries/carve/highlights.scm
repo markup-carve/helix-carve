@@ -339,6 +339,10 @@
 (block_attribute
   ["{" "}"] @punctuation.bracket)
 
+; The attribute run that ends a fence or div opener (C2-B-254).
+(opener_attributes
+  ["{" "}"] @punctuation.bracket)
+
 ; A `.foo` in an attribute block, and the colon fence's TYPE WORD. The second
 ; used to be spelled `class_name` too, which is what the attribute rule is
 ; called - `admonition_type` is the construct the fence actually opens.
@@ -400,6 +404,14 @@
   (block_attribute args: (args (boolean_attribute) @attribute.builtin))
   . [(block_attribute) (block_quote_marker)]*
   . (table language: (language) @_language))
+  (#eq? @attribute.builtin "table")
+  (#any-of? @_language "csv" "tsv"))
+
+; `{table}` at the end of a csv or tsv fence opener makes a table too (C2-B-255).
+((table
+  language: (language) @_language
+  attributes: (opener_attributes
+    (args (boolean_attribute) @attribute.builtin)))
   (#eq? @attribute.builtin "table")
   (#any-of? @_language "csv" "tsv"))
 
