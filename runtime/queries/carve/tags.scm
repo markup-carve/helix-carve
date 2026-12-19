@@ -13,6 +13,10 @@
   (args
     (identifier) @name)) @definition.field
 
+(opener_attributes
+  args: (args
+    (identifier) @name)) @definition.field
+
 (link_reference_definition
   label: (link_label) @name) @definition.constant
 

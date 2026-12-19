@@ -415,6 +415,24 @@
   (#eq? @attribute.builtin "table")
   (#any-of? @_language "csv" "tsv"))
 
+; `{table=""}` is the same table key with an empty value, above the fence or
+; on its opener.
+((_
+  (block_attribute args: (args (key_value key: (key) @attribute.builtin value: (value) @_value)))
+  . [(block_attribute) (block_quote_marker)]*
+  . (table language: (language) @_language))
+  (#eq? @attribute.builtin "table")
+  (#any-of? @_value "\"\"" "''")
+  (#any-of? @_language "csv" "tsv"))
+
+((table
+  language: (language) @_language
+  attributes: (opener_attributes
+    (args (key_value key: (key) @attribute.builtin value: (value) @_value))))
+  (#eq? @attribute.builtin "table")
+  (#any-of? @_value "\"\"" "''")
+  (#any-of? @_language "csv" "tsv"))
+
 ; A CSV or TSV code include renders as a table under `{table}` too
 ; (C2-N-045). A directive alone on its line is a block of its own (C2-B-156).
 ((_
