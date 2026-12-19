@@ -148,6 +148,62 @@ Mitos adds two things this package supports:
   Keep this key out of a Helix `languages.toml`: Helix rejects the unknown
   `spelling` field and then ignores the whole file.
 
+## Lint rule severities
+
+carve-lsp takes its lint settings from the `config` table of the language
+server entry, which Helix passes to the server as initialization options, or
+from a `.carverc.json` in the workspace root. `severities` maps a rule id to
+`"error"`, `"warning"`, `"information"`, `"hint"` or `"off"`. Any severity but
+`"off"` also turns an opt-in rule on, and `"off"` turns a rule off.
+
+Carve 0.2.3 makes eight style rules opt-in: `block-opener-overindented`,
+`fence-closer-indented`, `figure-group-single-panel`, `heading-marker-mixed`,
+`list-item-block-overindented`, `plus-attach`, `slash-emphasis-across-lines`
+and `table-column-arity`. A carve-lsp built on Carve 0.2.3 reports them only
+once `severities` names them; carve-lsp 0.2.2 still runs them by default.
+
+This reports mixed heading markers as a warning and never reports `plus-attach`:
+
+```toml
+[language-server.carve-lsp]
+command = "carve-lsp"
+args = ["--stdio"]
+
+[language-server.carve-lsp.config.carve.severities]
+heading-marker-mixed = "warning"
+plus-attach = "off"
+```
+
+With it, this document gets a `heading-marker-mixed` warning on its first line:
+
+```
+= One
+
+## Two
+```
+
+A table cannot be extended after it is written inline. If your entry already
+has an inline `config = { carve = { pdf = ... } }` (see the PDF export below),
+add `severities` inside that inline table instead, or rewrite it as
+`[language-server.carve-lsp.config.carve.pdf]`.
+
+The same settings in a `.carverc.json` apply to everyone who opens the
+project, in any editor:
+
+```json
+{
+  "carve": {
+    "severities": {
+      "heading-marker-mixed": "warning",
+      "plus-attach": "off"
+    }
+  }
+}
+```
+
+A key set in Helix wins over the same key in `.carverc.json`; severities merge
+rule by rule.
+
 ## Export and import
 
 ### Export to Markdown, HTML or PDF

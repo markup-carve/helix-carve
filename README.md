@@ -21,6 +21,8 @@ Merge this repository’s [`languages.toml`](languages.toml) into `~/.config/hel
 
 Verify the installation with `hx --health carve`.
 
+To turn lint rules on or off, or change their severity, see [lint rule severities](docs/guide.md#lint-rule-severities).
+
 ## Documentation
 
 - [Carve documentation](https://markup-carve.github.io/carve/)
