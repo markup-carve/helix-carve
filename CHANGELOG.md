@@ -8,6 +8,17 @@ Releases before 0.1.5 are described on the
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-19
+
+Helix follows the tree-sitter-carve 0.2.2 grammar and colors attributes at the end of a fence or div opener.
+
+### Improvements
+
+- Pin the tree-sitter-carve 0.2.2 grammar. The attribute run Carve 0.2.3 allows at the end of a code fence or div opener (`` ```js {.x} ``, `::: note {#n}`) is colored, `{table}` or `{table=""}` on a csv or tsv opener is the builtin table attribute, and an id there shows in the symbol picker. Rebuild the grammar after installing (#118).
+- The guide shows how to turn carve-lsp lint rules on or off and set their severity from `languages.toml` or `.carverc.json`, including the eight style rules Carve 0.2.3 makes opt-in (#119).
+
+**Full Changelog**: https://github.com/markup-carve/helix-carve/compare/0.2.1...0.2.2
+
 ## [0.2.1] - 2026-12-12
 
 - Pin the merged tree-sitter-carve 0.2.1 grammar and color its twelve complete arrows, exact comparison signs and valid column-zero continuation markers. Rebuild the grammar after installing (#115).
