@@ -103,29 +103,59 @@
   .
   "+" @operator)
 
-; A cell holding only `^` or `<` is a row span or a column span.
-((table_cell
-  .
-  [
-    "^"
-    "<"
-  ] @operator
-  .) @_cell
-  (#match? @_cell "^[ \\t]*[<^][ \\t]*$"))
+; A cell holding only `^` or `<`, after its attribute block if any, is a row span
+; or a column span. A `+` row continues cell text and has no such cell (C2-B-185).
+([
+  (table_row
+    (table_cell
+      .
+      (table_cell_attributes)?
+      .
+      [
+        "^"
+        "<"
+      ] @operator
+      .) @_cell)
+  (table_header
+    (table_cell
+      .
+      (table_cell_attributes)?
+      .
+      [
+        "^"
+        "<"
+      ] @operator
+      .) @_cell)
+]
+  (#match? @_cell "^(=?\\{([^}\"']|\"[^\"]*\"|'[^']*')*\\})?[ \\t]*[<^][ \\t]*$"))
 
 ; A native header cell is spelled `|=`, with no separator row, so the grammar
-; leaves it a plain `table_cell`. The cell starts right after the pipe.
-((table_cell) @markup.heading
-  (#match? @markup.heading "^="))
+; leaves it a plain `table_cell`. The cell starts right after the pipe, and only
+; these characters may follow the `=` (C2-B-171).
+([
+  (table_row
+    (table_cell) @markup.heading)
+  (table_header
+    (table_cell) @markup.heading)
+]
+  (#match? @markup.heading "^=([ \\t<>?{|~]|$)"))
 
 ; The cell's own attribute block, alignment included (`|{.x}`, `|={>}`).
 (table_cell_attributes) @attribute
 
-; The `=` of a native header cell.
-((table_cell
-  .
-  "=" @operator) @_cell
-  (#match? @_cell "^="))
+; The `=` of a native header cell. The cell keeps its color as the predicate's
+; capture, since a private one would erase it.
+([
+  (table_row
+    (table_cell
+      .
+      "=" @operator) @markup.heading)
+  (table_header
+    (table_cell
+      .
+      "=" @operator) @markup.heading)
+]
+  (#match? @markup.heading "^=([ \\t<>?{|~]|$)"))
 
 (table_caption
   (marker) @punctuation.special)
