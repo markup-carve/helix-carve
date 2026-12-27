@@ -129,6 +129,12 @@ jobs:
           TS_CWD: ${{ steps.grammar-rev.outputs.dir }}
         run: node scripts/highlight-captures.mjs
 
+      - name: Check textobject and spell-check regions
+        working-directory: ${{ github.workspace }}
+        env:
+          TS_CWD: ${{ steps.grammar-rev.outputs.dir }}
+        run: node scripts/region-captures.mjs
+
       - name: Check snippet tags
         working-directory: ${{ github.workspace }}
         env:
