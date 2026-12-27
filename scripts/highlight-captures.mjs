@@ -283,6 +283,7 @@ const CASES = [
 
     /*
      * THE RESERVED INCLUDE DIRECTIVE (PART 9 SS19, markup-carve/carve#291).
+     * It is a block of its own: inside prose the run is ordinary text.
      * The two rows that matter are the NEGATIVE ones: before the grammar knew
      * the shape, `#section` parsed as a tag and an option slot as a mention, so
      * the selector of a construct the core leaves literal was painted as two
@@ -292,33 +293,40 @@ const CASES = [
      */
     {
         name: 'the include directive opens with its own punctuation',
-        source: 'See {{ chapters/intro.crv #intro }} here.\n',
-        at: [0, 4],
+        source: '{{ chapters/intro.crv #intro }}\n',
+        at: [0, 0],
         expect: 'punctuation.special',
     },
     {
         name: "the include directive's path is a path",
-        source: 'See {{ chapters/intro.crv #intro }} here.\n',
-        at: [0, 7],
+        source: '{{ chapters/intro.crv #intro }}\n',
+        at: [0, 3],
         expect: 'string.special.path',
     },
     {
         name: 'the section selector is a label, NOT a tag',
-        source: 'See {{ chapters/intro.crv #intro }} here.\n',
-        at: [0, 26],
+        source: '{{ chapters/intro.crv #intro }}\n',
+        at: [0, 22],
         expect: 'label',
     },
     {
         name: 'an option name is a parameter, NOT a mention',
-        source: 'See {{ ch.crv @level:2 }} here.\n',
-        at: [0, 14],
+        source: '{{ ch.crv @shift:2 }}\n',
+        at: [0, 10],
         expect: 'variable.parameter',
     },
     {
         name: "an option's value is a constant",
-        source: 'See {{ ch.crv @level:2 }} here.\n',
-        at: [0, 21],
+        source: '{{ ch.crv @shift:2 }}\n',
+        at: [0, 17],
         expect: 'constant',
+    },
+    {
+        name: 'a selector inside prose is a tag',
+        source: 'See {{ chapters/intro.crv #intro }} here.\n',
+        at: [0, 26],
+        expect: 'tag',
+        pending: 'the grammar reads a directive inside prose, C2-N-002',
     },
     /*
      * The glued selector is the canonical spelling in section 19, and it is a
@@ -327,8 +335,8 @@ const CASES = [
      */
     {
         name: 'a glued selector is still a section, not a tag',
-        source: 'See {{ chapters/intro.crv#intro }} here.\n',
-        at: [0, 25],
+        source: '{{ chapters/intro.crv#intro }}\n',
+        at: [0, 21],
         expect: 'label',
     },
     /*
@@ -340,38 +348,38 @@ const CASES = [
      */
     {
         name: 'an option glued to the path is still a parameter',
-        source: 'See {{ ch.crv@shift:auto }} here.\n',
-        at: [0, 13],
+        source: '{{ ch.crv@shift:auto }}\n',
+        at: [0, 9],
         expect: 'variable.parameter',
     },
     {
         name: "a glued option's value is still a constant",
-        source: 'See {{ ch.crv@shift:auto }} here.\n',
-        at: [0, 20],
+        source: '{{ ch.crv@shift:auto }}\n',
+        at: [0, 16],
         expect: 'constant',
     },
     {
         name: 'a glued selector followed by a glued option is still a section',
-        source: 'See {{ ch.crv#Intro@shift:auto }} here.\n',
-        at: [0, 13],
+        source: '{{ ch.crv#Intro@shift:auto }}\n',
+        at: [0, 9],
         expect: 'label',
     },
     {
         name: 'an option glued to a glued selector is still a parameter',
-        source: 'See {{ ch.crv#Intro@shift:auto }} here.\n',
-        at: [0, 19],
+        source: '{{ ch.crv#Intro@shift:auto }}\n',
+        at: [0, 15],
         expect: 'variable.parameter',
     },
     {
         name: 'a padded selector followed by a glued option is a label, NOT a tag',
-        source: 'See {{ ch.crv #Intro@shift:auto }} here.\n',
-        at: [0, 14],
+        source: '{{ ch.crv #Intro@shift:auto }}\n',
+        at: [0, 10],
         expect: 'label',
     },
     {
         name: 'an option glued to a padded selector is still a parameter',
-        source: 'See {{ ch.crv #Intro@shift:auto }} here.\n',
-        at: [0, 20],
+        source: '{{ ch.crv #Intro@shift:auto }}\n',
+        at: [0, 16],
         expect: 'variable.parameter',
     },
     {
