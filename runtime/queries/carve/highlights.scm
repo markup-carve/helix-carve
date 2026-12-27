@@ -400,51 +400,45 @@
     (args (key_value key: (key) @attribute.builtin))))
   (#any-of? @attribute.builtin "abbr" "time"))
 
-((_
-  (block_attribute args: (args (boolean_attribute) @attribute.builtin))
+; `{table}` or `{table=""}` above a csv or tsv fence, or above a code include of
+; one (C2-N-045). One pattern without a parent node: Helix 25.07 takes seconds to
+; compile a sibling pattern that a wildcard parent wraps. The predicates test
+; named colors, since a private capture would erase the color of its node.
+((block_attribute
+    args: (args [
+      (boolean_attribute) @attribute.builtin
+      (key_value key: (key) @attribute.builtin value: (value) @string)
+    ]))
   . [(block_attribute) (block_quote_marker)]*
-  . (table language: (language) @_language))
+  . [
+    (table language: (language) @label)
+    (include_directive
+      option: (include_option
+        name: (include_option_name) @variable.parameter
+        value: (include_option_value) @constant))
+  ]
   (#eq? @attribute.builtin "table")
-  (#any-of? @_language "csv" "tsv"))
+  (#any-of? @string "\"\"" "''")
+  (#eq? @variable.parameter "@code")
+  (#any-of? @constant "csv" "tsv")
+  (#any-of? @label "csv" "tsv"))
 
 ; `{table}` at the end of a csv or tsv fence opener makes a table too (C2-B-255).
 ((table
-  language: (language) @_language
+  language: (language) @label
   attributes: (opener_attributes
     (args (boolean_attribute) @attribute.builtin)))
   (#eq? @attribute.builtin "table")
-  (#any-of? @_language "csv" "tsv"))
+  (#any-of? @label "csv" "tsv"))
 
-; `{table=""}` is the same table key with an empty value, above the fence or
-; on its opener.
-((_
-  (block_attribute args: (args (key_value key: (key) @attribute.builtin value: (value) @_value)))
-  . [(block_attribute) (block_quote_marker)]*
-  . (table language: (language) @_language))
-  (#eq? @attribute.builtin "table")
-  (#any-of? @_value "\"\"" "''")
-  (#any-of? @_language "csv" "tsv"))
-
+; `{table=""}` is the same table key with an empty value.
 ((table
-  language: (language) @_language
+  language: (language) @label
   attributes: (opener_attributes
-    (args (key_value key: (key) @attribute.builtin value: (value) @_value))))
+    (args (key_value key: (key) @attribute.builtin value: (value) @string))))
   (#eq? @attribute.builtin "table")
-  (#any-of? @_value "\"\"" "''")
-  (#any-of? @_language "csv" "tsv"))
-
-; A CSV or TSV code include renders as a table under `{table}` too
-; (C2-N-045). A directive alone on its line is a block of its own (C2-B-156).
-((_
-  (block_attribute args: (args (boolean_attribute) @attribute.builtin))
-  . [(block_attribute) (block_quote_marker)]*
-  . (include_directive
-      option: (include_option
-        name: (include_option_name) @_option
-        value: (include_option_value) @_language)))
-  (#eq? @attribute.builtin "table")
-  (#eq? @_option "@code")
-  (#any-of? @_language "csv" "tsv"))
+  (#any-of? @string "\"\"" "''")
+  (#any-of? @label "csv" "tsv"))
 
 ; The language attribute: `{:fr}`, `{:zh-Hant}` (markup-carve/carve#1114).
 (language_attribute) @attribute
