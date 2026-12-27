@@ -105,29 +105,60 @@
 
 ; A cell holding only `^` or `<`, after its attribute block if any, is a row span
 ; or a column span. A `+` row continues cell text and has no such cell (C2-B-185).
+; The pipe is tested too: in an unpadded cell it holds the rest of the text.
 ([
   (table_row
     (table_cell
       .
-      (table_cell_attributes)?
-      .
       [
         "^"
         "<"
       ] @operator
-      .) @_cell)
+      .) @_cell
+    .
+    "|" @punctuation.special)
   (table_header
     (table_cell
       .
-      (table_cell_attributes)?
+      [
+        "^"
+        "<"
+      ] @operator
+      .) @_cell
+    .
+    "|" @punctuation.special)
+]
+  (#eq? @punctuation.special "|")
+  (#match? @_cell "^[ \\t]*[<^][ \\t]*$"))
+
+([
+  (table_row
+    (table_cell
+      .
+      (table_cell_attributes)
       .
       [
         "^"
         "<"
       ] @operator
-      .) @_cell)
+      .) @_cell
+    .
+    "|" @punctuation.special)
+  (table_header
+    (table_cell
+      .
+      (table_cell_attributes)
+      .
+      [
+        "^"
+        "<"
+      ] @operator
+      .) @_cell
+    .
+    "|" @punctuation.special)
 ]
-  (#match? @_cell "^(=?\\{([^}\"']|\"[^\"]*\"|'[^']*')*\\})?[ \\t]*[<^][ \\t]*$"))
+  (#eq? @punctuation.special "|")
+  (#match? @_cell "^=?\\{([^}\"']|\"[^\"]*\"|'[^']*')*\\}[ \\t]*[<^][ \\t]*$"))
 
 ; A native header cell is spelled `|=`, with no separator row, so the grammar
 ; leaves it a plain `table_cell`. The cell starts right after the pipe, and only
