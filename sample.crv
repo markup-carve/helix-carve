@@ -13,7 +13,7 @@
 ====== Heading level 6
 
 A paragraph with *bold*, /italic/, *bold /italic/ mix*, {_underline_}, and
-{~strikethrough~} inline styles, plus `verbatim code` and a $`a^2 + b^2`$ math
+{~strikethrough~} inline styles, plus `verbatim code` and a $`a^2 + b^2` math
 span. Trailing comment here. %% inline trailing comment
 
 The word cat is !`/kaet/` in IPA, and !`a<b>`{.ipa} carries an attribute --
@@ -48,8 +48,11 @@ This is a div with a class and content.
 
 A [link text](https://example.com) and an autolink <https://carve.example>.
 
-See {{ chapters/intro.crv #intro }} and {{ appendix.crv @level:2 }} - a reserved
-include directive stays literal in the core, and its selector is not a tag.
+An include directive stands alone on its line. Its selector is not a tag.
+
+{{ chapters/intro.crv #intro }}
+
+{{ appendix.crv @shift:2 }}
 
 ![image alt](image.png)
 
