@@ -105,6 +105,7 @@
 
 ; A cell holding only `^` or `<`, after its attribute blocks if any, is a row span
 ; or a column span. A `+` row continues cell text and has no such cell (C2-B-185).
+; An alignment mark may only start the first block (C2-B-182).
 ; The blocks are tested as text, since the grammar has a node only for one before a
 ; space. The pipe is tested too: in an unpadded cell it holds the rest of the text.
 ([
@@ -128,7 +129,7 @@
     "|" @punctuation.special)
 ]
   (#eq? @punctuation.special "|")
-  (#match? @_cell "^(=?(\\{ *([<>~][\\^~v]?|\\?[\\^~v]|[.#][A-Za-z0-9_-]+|:[A-Za-z0-9-]*|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\]|\\\\.)*\"|'([^'\\\\]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*)( +([<>~][\\^~v]?|\\?[\\^~v]|[.#][A-Za-z0-9_-]+|:[A-Za-z0-9-]*|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\]|\\\\.)*\"|'([^'\\\\]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*))* *\\})+)?[ \\t]*[<^][ \\t]*$"))
+  (#match? @_cell "^(=?\\{ *(([<>~][\\^~v]?|\\?[\\^~v])|([<>~][\\^~v]?|\\?[\\^~v])? *([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*)( +([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*))*) *\\}(\\{ *([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*)( +([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*))* *\\})*)?[ \\t]*[<^][ \\t]*$"))
 
 ; A native header cell is spelled `|=`, with no separator row, so the grammar
 ; leaves it a plain `table_cell`. The cell starts right after the pipe, and only
