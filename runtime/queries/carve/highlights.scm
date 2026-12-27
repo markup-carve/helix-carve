@@ -103,29 +103,62 @@
   .
   "+" @operator)
 
-; A cell holding only `^` or `<` is a row span or a column span.
-((table_cell
-  .
-  [
-    "^"
-    "<"
-  ] @operator
-  .) @_cell
-  (#match? @_cell "^[ \\t]*[<^][ \\t]*$"))
+; A cell holding only `^` or `<`, after its attribute blocks if any, is a row span
+; or a column span. A `+` row continues cell text and has no such cell (C2-B-185).
+; An alignment mark may only start the first block (C2-B-182).
+; The blocks are tested as text, since the grammar has a node only for one before a
+; space. The pipe is tested too: in an unpadded cell it holds the rest of the text.
+; A value with one of the two signs is left out, since it would match too.
+([
+  (table_row
+    (table_cell
+      [
+        "^"
+        "<"
+      ] @operator
+      .) @_cell
+    .
+    "|" @punctuation.special)
+  (table_header
+    (table_cell
+      [
+        "^"
+        "<"
+      ] @operator
+      .) @_cell
+    .
+    "|" @punctuation.special)
+]
+  (#eq? @punctuation.special "|")
+  (#match? @_cell "^(=?\\{(([<>~][\\^~v]?|\\?[\\^~v])([.#][A-Za-z0-9_-]+)?| *([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|<^]|\\\\.)*\"|'([^'\\\\|<^]|\\\\.)*'|[^ \\t}\"'\\\\|<^]+)|[A-Za-z][A-Za-z0-9_-]*))( +([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|<^]|\\\\.)*\"|'([^'\\\\|<^]|\\\\.)*'|[^ \\t}\"'\\\\|<^]+)|[A-Za-z][A-Za-z0-9_-]*))* *\\}(\\{ *([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|<^]|\\\\.)*\"|'([^'\\\\|<^]|\\\\.)*'|[^ \\t}\"'\\\\|<^]+)|[A-Za-z][A-Za-z0-9_-]*)( +([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|<^]|\\\\.)*\"|'([^'\\\\|<^]|\\\\.)*'|[^ \\t}\"'\\\\|<^]+)|[A-Za-z][A-Za-z0-9_-]*))* *\\})*)?[ \\t]*[<^][ \\t]*$"))
 
 ; A native header cell is spelled `|=`, with no separator row, so the grammar
-; leaves it a plain `table_cell`. The cell starts right after the pipe.
-((table_cell) @markup.heading
-  (#match? @markup.heading "^="))
+; leaves it a plain `table_cell`. The cell starts right after the pipe, and only
+; these characters may follow the `=` (C2-B-171).
+([
+  (table_row
+    (table_cell) @markup.heading)
+  (table_header
+    (table_cell) @markup.heading)
+]
+  (#match? @markup.heading "^=([ \\t<>?{|~]|$)"))
 
 ; The cell's own attribute block, alignment included (`|{.x}`, `|={>}`).
 (table_cell_attributes) @attribute
 
-; The `=` of a native header cell.
-((table_cell
-  .
-  "=" @operator) @_cell
-  (#match? @_cell "^="))
+; The `=` of a native header cell. The cell keeps its color as the predicate's
+; capture, since a private one would erase it.
+([
+  (table_row
+    (table_cell
+      .
+      "=" @operator) @markup.heading)
+  (table_header
+    (table_cell
+      .
+      "=" @operator) @markup.heading)
+]
+  (#match? @markup.heading "^=([ \\t<>?{|~]|$)"))
 
 (table_caption
   (marker) @punctuation.special)

@@ -18,6 +18,9 @@
  * the same outcome with explicit priorities, and the two orders agree, which is
  * what makes the port faithful.
  *
+ * A private capture (`@_name`) has no color but takes part in that order: Helix
+ * drops the color an earlier pattern gave the same node. Every case checks that.
+ *
  * Run it from a built checkout of the grammar revision pinned in
  * `languages.toml`, the way the workflow does, so the queries are checked
  * against the grammar this configuration actually ships against:
@@ -110,6 +113,30 @@ const CASES = [
     { name: 'a native header cell marker', source: '|= Name |\n', at: [0, 1], expect: 'operator' },
     { name: 'a row span cell', source: '| a | ^ |\n', at: [0, 6], expect: 'operator' },
     { name: 'a column span cell', source: '| a | < |\n', at: [0, 6], expect: 'operator' },
+    { name: 'a row span cell with attributes', source: '|x|y|\n|^|{.c} ^|\n', at: [1, 8], expect: 'operator' },
+    { name: 'a column span cell with attributes', source: '|a|{.c} <|\n', at: [0, 8], expect: 'operator' },
+    { name: 'a span cell with a brace in a quoted attribute', source: '|x|\n|{t="}"} ^|\n', at: [1, 9], expect: 'operator' },
+    { name: 'a span cell with an aligned header marker', source: '|x|\n|={>} ^|\n', at: [1, 6], expect: 'operator' },
+    { name: 'a caret after attributes and text is text', source: '|x|\n|{.c} b ^|\n', at: [1, 8], expect: null },
+    { name: 'a sign after attributes and before unpadded text is text', source: '|x|{.c} <3|\n', at: [0, 8], expect: null },
+    { name: 'a sign after an invalid attribute block is text', source: '|x|{?} < |\n', at: [0, 7], expect: null },
+    { name: 'a span mark glued to its attributes', source: '|x|{.c}<|\n', at: [0, 7], expect: 'operator' },
+    { name: 'a span mark a tab past its attributes', source: '|x|{.c}\t<|\n', at: [0, 8], expect: 'operator' },
+    { name: 'a span mark after two attribute blocks', source: '|x|{.a}{.b} <|\n', at: [0, 12], expect: 'operator' },
+    { name: 'a span mark after an alignment mark glued to a class', source: '|x|{>.c} <|\n', at: [0, 9], expect: 'operator' },
+    { name: 'a sign after an alignment mark in the second block is text', source: '|x|{.a}{>} <|\n', at: [0, 11], expect: null },
+    { name: 'a sign after a malformed language tag is text', source: '|x|{:-en} <|\n', at: [0, 10], expect: null },
+    { name: 'a sign after a pipe in a quoted value is text', source: '|x|{k="a|b"} <|\n', at: [0, 13], expect: null },
+    { name: 'a caret in an attribute value is no span mark', source: '|x|{k=^ :}<|\n', at: [0, 6], expect: null },
+    { name: 'a caret in a quoted attribute value is no span mark', source: '|x|{k="^" :}<|\n', at: [0, 7], expect: null },
+    { name: 'a sign after a space before the alignment mark is text', source: '|x|{ >} <|\n', at: [0, 8], expect: null },
+    { name: 'a sign after a malformed alignment mark is text', source: '|x|{>v2} <|\n', at: [0, 9], expect: null },
+    { name: 'an unpadded span cell', source: '|x|<|\n', at: [0, 3], expect: 'operator' },
+    { name: 'a caret in a continuation row is text', source: '|a|b|\n+ c | ^ |\n', at: [1, 6], expect: null },
+    { name: 'an equals sign in a continuation row is text', source: '| a | b |\n+ c |= d |\n', at: [1, 5], expect: null },
+    { name: 'an equals sign before a digit is text', source: '|x|=123 |\n', at: [0, 3], expect: null },
+    { name: 'an empty header cell', source: '|=|x|\n', at: [0, 1], expect: 'operator' },
+    { name: 'a row header cell is a heading', source: '|= Row | 10 |\n', at: [0, 1], expect: 'markup.heading', under: true },
     { name: 'the alignment inside a cell marker run', source: '|={>} Name |\n', at: [0, 3], expect: 'operator' },
     { name: 'the attribute list inside a cell marker run', source: '|{> .x} a |\n', at: [0, 4], expect: 'property' },
     { name: 'an inline note closer', source: 'x ^[a note] c\n', at: [0, 10], expect: 'punctuation.bracket' },
@@ -521,9 +548,9 @@ try {
             byFile.set(current, []);
             continue;
         }
-        const match = /capture:\s*\d+\s*-\s*([\w.]+),\s*start:\s*\((\d+),\s*(\d+)\)/.exec(line);
+        const match = /capture:\s*\d+\s*-\s*([\w.]+),\s*start:\s*\((\d+),\s*(\d+)\),\s*end:\s*\((\d+,\s*\d+)\)/.exec(line);
         if (match && current) {
-            byFile.get(current).push({ name: match[1], row: Number(match[2]), column: Number(match[3]) });
+            byFile.get(current).push({ name: match[1], row: Number(match[2]), column: Number(match[3]), end: match[4] });
         }
     }
 
@@ -536,6 +563,13 @@ try {
             return;
         }
         const [row, column] = testCase.at;
+        const last = new Map(captures.map((capture) => [`${capture.row}:${capture.column}-${capture.end}`, capture]));
+        for (const capture of captures) {
+            const over = last.get(`${capture.row}:${capture.column}-${capture.end}`);
+            if (!capture.name.startsWith('_') && over.name.startsWith('_')) {
+                fails.push(`FAIL ${testCase.name}\n   @${over.name} erases @${capture.name} at ${capture.row}:${capture.column}`);
+            }
+        }
         const winner = captures
             .filter((capture) => capture.row === row && capture.column === column)
             .filter((capture) => !capture.name.startsWith('_') && !NOT_A_COLOR.has(capture.name))
