@@ -279,7 +279,8 @@ helix-carve/
 │           ├── tags.scm           # symbols: headings, ids, reference definitions
 │           └── spellcheck.scm     # Mitos spell-check regions
 ├── scripts/
-│   └── highlight-captures.mjs     # what the highlights query actually paints
+│   ├── highlight-captures.mjs     # what the highlights query actually paints
+│   └── region-captures.mjs        # what textobjects select and spell check covers
 ├── sample.crv                     # feature-exercising example document
 ├── README.md
 ├── LICENSE                        # MIT
@@ -329,3 +330,6 @@ dependencies of its own; point it at a built checkout of the pinned grammar:
 ```bash
 TS_CWD=/path/to/tree-sitter-carve node scripts/highlight-captures.mjs
 ```
+
+`scripts/region-captures.mjs` runs the same way and checks which text a
+textobject selects and which words the spell-check query covers.
