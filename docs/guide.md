@@ -19,7 +19,7 @@ extension.
 - Language injections so fenced code blocks, raw blocks, inline raw spans, math
   (LaTeX), and frontmatter are highlighted with their target grammar, and
   `TODO`, `NOTE` and `FIXME` are marked inside comments.
-- A `%%` comment token, so `gc` comment toggling works, and `{% %}` as the block
+- A `%%` comment token, so `Ctrl-c` comment toggling works, and `{% %}` as the block
   comment pair.
 - A tags query (`tags.scm`) that lists headings, ids, and link and footnote
   definitions as symbols, for editors that build a symbol picker from it.
@@ -104,7 +104,7 @@ injections and indentation are unaffected.
 What it adds over the queries: the queries know the document's SHAPE, the server
 knows what its identifiers MEAN. Unresolved `[^footnote]` references, `</#id>`
 cross-references that point at nothing, and Markdown habits that silently render
-wrong in Carve (`**bold**` is two literal asterisks around bold text here) are
+wrong in Carve (`**bold**` is literal text here, asterisks included) are
 diagnostics, not highlighting. Rename is workspace-wide, so renaming a heading
 id updates every reference to it.
 
@@ -185,7 +185,8 @@ With it, this document gets a `heading-marker-mixed` warning on its first line:
 A table cannot be extended after it is written inline. If your entry already
 has an inline `config = { carve = { pdf = ... } }` (see the PDF export below),
 add `severities` inside that inline table instead, or rewrite it as
-`[language-server.carve-lsp.config.carve.pdf]`.
+`[language-server.carve-lsp.config.carve]` with `pdfExportCommand` and
+`[language-server.carve-lsp.config.carve.pdf]` with the paths.
 
 The same settings in a `.carverc.json` apply to everyone who opens the
 project, in any editor:
@@ -220,45 +221,50 @@ carve-lsp after 0.1.15.
 `crv2pdf` from [carve-pdf](https://github.com/markup-carve/carve-pdf) when that
 is on `PATH` (clone it and run `make install`); that gives the better page
 layout. Otherwise it prints the rendered HTML with an installed Chrome,
-Chromium or Edge in headless mode. Neither tool comes with carve-lsp. To point
-at a specific executable, add a `config` table to the language server entry in
-your `languages.toml`; Helix passes it to the server as initialization options:
+Chromium or Edge in headless mode. Neither tool comes with carve-lsp.
+
+Since carve-lsp 0.2.0 the PDF action is off until `pdfExportCommand` is `true`
+in the `config` table of the language server entry in your `languages.toml`; a
+`.carverc.json` cannot turn it on. The same table can point at a specific
+executable:
 
 ```toml
 [language-server.carve-lsp]
 command = "carve-lsp"
 args = ["--stdio"]
-config = { carve = { pdf = { crv2pdfPath = "/path/to/crv2pdf", browserPath = "/path/to/chromium" } } }
+config = { carve = { pdfExportCommand = true, pdf = { crv2pdfPath = "/path/to/crv2pdf", browserPath = "/path/to/chromium" } } }
 ```
 
-Set only the key you need: a configured `crv2pdfPath` is always used, and
-`browserPath` applies only when no `crv2pdf` is found. A failed export shows
-the tool's error output.
+Leave out the `pdf` table when the tool is found on its own, or set only the
+key you need: a configured `crv2pdfPath` is always used, and `browserPath`
+applies only when no `crv2pdf` is found. A failed export shows the tool's error
+output.
 
 ### Import from Markdown or HTML
 
-Converting the other way uses `carve migrate`, which prints the Carve source to
-stdout. It needs the `carve` CLI on PATH, installed with
-`npm install -g @markup-carve/carve` or `cargo install carve-lang`.
+Converting the other way uses `carve import`. It needs the `carve` CLI on PATH,
+installed with `npm install -g @markup-carve/carve` or
+`cargo install carve-lang`.
 
 From Helix, with the `.md` file open:
 
 ```
-:sh set -- "%{buffer_name}"; carve migrate --from markdown "$1" > "${1%%.*}.crv"
+:sh set -- "%{buffer_name}"; carve import --from markdown -o "${1%%.*}.crv" "$1"
 ```
 
-This writes `notes.crv` next to `notes.md`, overwriting an existing one. Helix
-turns `%%` into a single `%` before the shell sees it. `%{buffer_name}` needs
-Helix 25.01 or newer. Use `--from html` for HTML.
+This writes `notes.crv` next to `notes.md`, overwriting an existing one. Keep
+`-o` rather than redirecting with `>`: a failed import then leaves the existing
+file as it was. Helix turns `%%` into a single `%` before the shell sees it.
+`%{buffer_name}` needs Helix 25.01 or newer. Use `--from html` for HTML.
 
 To replace the open buffer instead, select everything with `%` and run
-`:pipe carve migrate --from markdown`, then save it under a new name with
+`:pipe carve import --from markdown`, then save it under a new name with
 `:w notes.crv`.
 
 Outside the editor, a shell function does the same:
 
 ```bash
-carve-import() { carve migrate --from "${2:-markdown}" "$1" > "${1%.*}.crv"; }
+carve-import() { carve import --from "${2:-markdown}" -o "${1%.*}.crv" "$1"; }
 ```
 
 `carve-import notes.md` writes `notes.crv`; `carve-import page.html html`
@@ -288,11 +294,8 @@ helix-carve/
 
 ## Notes on the queries
 
-- **Heading levels.** The upstream `tree-sitter-carve/queries/highlights.scm`
-  has an off-by-one in its level-4/5/6 marker matches (it skips the four-hash
-  marker and references a non-existent seven-hash marker). The query here maps
-  all six markers (`# ` through `###### `) to `@markup.heading.1` ..
-  `@markup.heading.6` correctly. Verified against a six-level sample (see below).
+- **Heading levels.** All six markers (`# ` through `###### `, or `= ` through
+  `====== `) map to `@markup.heading.1` .. `@markup.heading.6`.
 - **Dropped Neovim-only bits.** Neovim's `@spell` / `@nospell` captures in the
   highlights and the conceal / `#offset!` directives used purely for concealing
   markers are not part of Helix's model, so they were left out. Spell-check
@@ -305,9 +308,9 @@ helix-carve/
   adds `(include_directive) @function.macro` underneath them, so the padding and
   a malformed `include_extra` read as directive rather than as prose; the part
   patterns still win where they match.
-- **Native table headers.** Upstream colors only the row above a GFM
-  separator as a header. The port also paints a native `|=` header cell as
-  `@markup.heading` and a cell's attribute block (`|{.x}`, `|={>}`) as `@attribute`.
+- **Native table headers.** A native `|=` header cell is painted as
+  `@markup.heading` and a cell's attribute block (`|{.x}`, `|={>}`) as
+  `@attribute`, both as upstream does.
 - **Dropped priority directives.** Upstream tags some patterns with `(#set!
   priority N)`. This file carries none: Helix 25.07 ships no priority directive
   in any of its own bundled queries, and layers overlapping captures in the
