@@ -108,6 +108,7 @@
 ; An alignment mark may only start the first block (C2-B-182).
 ; The blocks are tested as text, since the grammar has a node only for one before a
 ; space. The pipe is tested too: in an unpadded cell it holds the rest of the text.
+; An unquoted value with one of the two signs is left out, since it would match too.
 ([
   (table_row
     (table_cell
@@ -129,7 +130,7 @@
     "|" @punctuation.special)
 ]
   (#eq? @punctuation.special "|")
-  (#match? @_cell "^(=?\\{ *(([<>~][\\^~v]?|\\?[\\^~v])|([<>~][\\^~v]?|\\?[\\^~v])? *([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*)( +([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*))*) *\\}(\\{ *([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*)( +([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|]+)|[A-Za-z][A-Za-z0-9_-]*))* *\\})*)?[ \\t]*[<^][ \\t]*$"))
+  (#match? @_cell "^(=?\\{ *(([<>~][\\^~v]?|\\?[\\^~v])|([<>~][\\^~v]?|\\?[\\^~v])? *([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|<^]+)|[A-Za-z][A-Za-z0-9_-]*)( +([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|<^]+)|[A-Za-z][A-Za-z0-9_-]*))*) *\\}(\\{ *([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|<^]+)|[A-Za-z][A-Za-z0-9_-]*)( +([.#][A-Za-z0-9_-]+|:([A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|[A-Za-z_][A-Za-z0-9_-]*=(\"([^\"\\\\|]|\\\\.)*\"|'([^'\\\\|]|\\\\.)*'|[^ \\t}\"'\\\\|<^]+)|[A-Za-z][A-Za-z0-9_-]*))* *\\})*)?[ \\t]*[<^][ \\t]*$"))
 
 ; A native header cell is spelled `|=`, with no separator row, so the grammar
 ; leaves it a plain `table_cell`. The cell starts right after the pipe, and only

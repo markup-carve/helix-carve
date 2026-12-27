@@ -127,6 +127,7 @@ const CASES = [
     { name: 'a sign after an alignment mark in the second block is text', source: '|x|{.a}{>} <|\n', at: [0, 11], expect: null },
     { name: 'a sign after a malformed language tag is text', source: '|x|{:-en} <|\n', at: [0, 10], expect: null },
     { name: 'a sign after a pipe in a quoted value is text', source: '|x|{k="a|b"} <|\n', at: [0, 13], expect: null },
+    { name: 'a caret in an attribute value is no span mark', source: '|x|{k=^ :}<|\n', at: [0, 6], expect: null },
     { name: 'an unpadded span cell', source: '|x|<|\n', at: [0, 3], expect: 'operator' },
     { name: 'a caret in a continuation row is text', source: '|a|b|\n+ c | ^ |\n', at: [1, 6], expect: null },
     { name: 'an equals sign in a continuation row is text', source: '| a | b |\n+ c |= d |\n', at: [1, 5], expect: null },
