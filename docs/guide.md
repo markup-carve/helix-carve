@@ -249,12 +249,12 @@ installed with `npm install -g @markup-carve/carve` or
 From Helix, with the `.md` file open:
 
 ```
-:sh set -- "%{buffer_name}"; carve import --from markdown -o "${1%%.*}.crv" "$1"
+:sh set -- "%{buffer_name}"; o="${1%%.*}.crv"; carve import --from markdown "$1" > "$o.tmp" && mv "$o.tmp" "$o"
 ```
 
-This writes `notes.crv` next to `notes.md`, overwriting an existing one. Keep
-`-o` rather than redirecting with `>`: a failed import then leaves the existing
-file as it was. Helix turns `%%` into a single `%` before the shell sees it.
+This writes `notes.crv` next to `notes.md`, overwriting an existing one. The
+output goes to `notes.crv.tmp` first, so a failed import leaves an existing
+`notes.crv` as it was. Helix turns `%%` into a single `%` before the shell sees it.
 `%{buffer_name}` needs Helix 25.01 or newer. Use `--from html` for HTML.
 
 To replace the open buffer instead, select everything with `%` and run
@@ -264,7 +264,10 @@ To replace the open buffer instead, select everything with `%` and run
 Outside the editor, a shell function does the same:
 
 ```bash
-carve-import() { carve import --from "${2:-markdown}" -o "${1%.*}.crv" "$1"; }
+carve-import() {
+  local out="${1%.*}.crv"
+  carve import --from "${2:-markdown}" "$1" > "$out.tmp" && mv "$out.tmp" "$out"
+}
 ```
 
 `carve-import notes.md` writes `notes.crv`; `carve-import page.html html`
