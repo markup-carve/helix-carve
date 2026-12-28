@@ -437,12 +437,23 @@
 ; one (C2-N-045). One pattern without a parent node: Helix 25.07 takes seconds to
 ; compile a sibling pattern that a wildcard parent wraps. The predicates test
 ; named colors, since a private capture would erase the color of its node.
+; Up to eight attribute lines may stand between: an open repetition takes cubic
+; time in a long run of them.
 ((block_attribute
     args: (args [
       (boolean_attribute) @attribute.builtin
       (key_value key: (key) @attribute.builtin value: (value) @string)
     ]))
-  . [(block_attribute) (block_quote_marker)]*
+  . (block_quote_marker)*
+  . ((block_attribute) . (block_quote_marker)*
+  . ((block_attribute) . (block_quote_marker)*
+  . ((block_attribute) . (block_quote_marker)*
+  . ((block_attribute) . (block_quote_marker)*
+  . ((block_attribute) . (block_quote_marker)*
+  . ((block_attribute) . (block_quote_marker)*
+  . ((block_attribute) . (block_quote_marker)*
+  . ((block_attribute) . (block_quote_marker)*
+  )?)?)?)?)?)?)?)?
   . [
     (table language: (language) @label)
     (include_directive
