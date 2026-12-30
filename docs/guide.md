@@ -64,9 +64,10 @@ name = "carve"
 source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "666cc4e938886c028022036bc9a052f9bb631dd1" }
 ```
 
-> The `rev` pins the commit of the merged tree-sitter-carve 0.2.2 grammar. Bump it when you want a newer
-> grammar. For a fully offline build, point `source` at a local checkout
-> instead: `source = { path = "/abs/path/to/tree-sitter-carve" }`.
+> The `rev` pins the commit of a tree-sitter-carve release. Take the queries and
+> the `rev` from the same helix-carve version: a query that names a node the
+> grammar lacks turns highlighting off. For a fully offline build, point
+> `source` at a local checkout instead: `source = { path = "/abs/path/to/tree-sitter-carve" }`.
 
 ### 2. Fetch and build the grammar
 
@@ -156,11 +157,11 @@ from a `.carverc.json` in the workspace root. `severities` maps a rule id to
 `"error"`, `"warning"`, `"information"`, `"hint"` or `"off"`. Any severity but
 `"off"` also turns an opt-in rule on, and `"off"` turns a rule off.
 
-Carve 0.2.3 makes eight style rules opt-in: `block-opener-overindented`,
+Since carve-lsp 0.2.3, eight style rules are opt-in: `block-opener-overindented`,
 `fence-closer-indented`, `figure-group-single-panel`, `heading-marker-mixed`,
 `list-item-block-overindented`, `plus-attach`, `slash-emphasis-across-lines`
-and `table-column-arity`. A carve-lsp built on Carve 0.2.3 reports them only
-once `severities` names them; carve-lsp 0.2.2 still runs them by default.
+and `table-column-arity`. The server reports them only once `severities` names
+them.
 
 This reports mixed heading markers as a warning and never reports `plus-attach`:
 
@@ -213,9 +214,7 @@ With carve-lsp installed, open the code action menu on a `.crv` file
 (`space` then `a`) and pick **Export as Markdown**, **Export as HTML** or
 **Export as PDF**. The result goes next to the source: `notes.crv` becomes
 `notes.md`, `notes.html` or `notes.pdf`. If Helix leaves a Markdown or HTML
-target open as a modified buffer, write it with `:w`. The Markdown and HTML
-actions need a carve-lsp release newer than 0.1.7; the PDF action needs
-carve-lsp after 0.1.15.
+target open as a modified buffer, write it with `:w`.
 
 **Export as PDF** is run by the server, which writes the file itself. It uses
 `crv2pdf` from [carve-pdf](https://github.com/markup-carve/carve-pdf) when that
@@ -223,7 +222,7 @@ is on `PATH` (clone it and run `make install`); that gives the better page
 layout. Otherwise it prints the rendered HTML with an installed Chrome,
 Chromium or Edge in headless mode. Neither tool comes with carve-lsp.
 
-Since carve-lsp 0.2.0 the PDF action is off until `pdfExportCommand` is `true`
+The PDF action is off until `pdfExportCommand` is `true`
 in the `config` table of the language server entry in your `languages.toml`; a
 `.carverc.json` cannot turn it on. The same table can point at a specific
 executable:
@@ -249,22 +248,24 @@ installed with `npm install -g @markup-carve/carve` or
 From Helix, with the `.md` file open:
 
 ```
-:sh set -- "%{buffer_name}"; carve import --from markdown -o "${1%%.*}.crv" < "$1"
+:sh set -- "%{buffer_name}"; carve import --from gfm -o "${1%%.*}.crv" < "$1"
 ```
 
 This writes `notes.crv` next to `notes.md`, overwriting an existing one. With
 `-o` and `<`, a source file that cannot be read stops the command before it
 touches an existing `notes.crv`. Helix turns `%%` into a single `%` before the shell sees it.
-`%{buffer_name}` needs Helix 25.01 or newer. Use `--from html` for HTML.
+`%{buffer_name}` needs Helix 25.01 or newer. `gfm` is GitHub Flavored Markdown,
+with tables, task lists and strikethrough; `--from markdown` reads plain
+CommonMark and keeps a table as text. Use `--from html` for HTML.
 
 To replace the open buffer instead, select everything with `%` and run
-`:pipe carve import --from markdown`, then save it under a new name with
+`:pipe carve import --from gfm`, then save it under a new name with
 `:w notes.crv`.
 
 Outside the editor, a shell function does the same:
 
 ```bash
-carve-import() { carve import --from "${2:-markdown}" -o "${1%.*}.crv" < "$1"; }
+carve-import() { carve import --from "${2:-gfm}" -o "${1%.*}.crv" < "$1"; }
 ```
 
 `carve-import notes.md` writes `notes.crv`; `carve-import page.html html`
@@ -285,9 +286,12 @@ helix-carve/
 │           ├── tags.scm           # symbols: headings, ids, reference definitions
 │           └── spellcheck.scm     # Mitos spell-check regions
 ├── scripts/
+│   ├── check-grammar-pin.sh       # compares the grammar pin with the newest release
 │   ├── highlight-captures.mjs     # what the highlights query actually paints
-│   └── region-captures.mjs        # what textobjects select and spell check covers
+│   ├── region-captures.mjs        # what textobjects select and spell check covers
+│   └── snippet-tags.mjs           # which snippet names the tags query lists
 ├── sample.crv                     # feature-exercising example document
+├── CHANGELOG.md
 ├── README.md
 ├── LICENSE                        # MIT
 └── .gitignore

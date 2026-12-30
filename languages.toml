@@ -3,10 +3,9 @@
 # Merge this into your ~/.config/helix/languages.toml (or the languages.toml in
 # your $HELIX_RUNTIME). See README.md for full install steps.
 #
-# The [[grammar]] source below pins the merged tree-sitter-carve 0.2.2 commit.
-# It points at the Carve 0.2 grammar of
-# tree-sitter-carve. For offline grammar development against a local checkout,
-# swap the `source` line for the path form (shown commented out underneath).
+# The [[grammar]] source below pins the commit of a tree-sitter-carve release.
+# For offline grammar development against a local checkout, swap the `source`
+# line for the path form (shown commented out underneath).
 
 # The language server is OPTIONAL: everything above works without it, and Helix
 # reports a missing server as unavailable rather than failing to open the file.
