@@ -91,6 +91,9 @@ const CASES = [
     { name: 'table above another option with a csv value', source: '{table}\n{{ data.csv @shift:csv }}\n', at: [0, 1], expect: 'attribute' },
     { name: 'table above csv in a list item', source: '- a\n\n  {table}\n  ```csv\n  a,b\n  ```\n', at: [2, 3], expect: 'attribute.builtin' },
     { name: 'table above a code include of another language', source: '{table}\n{{ a.js @code:js }}\n', at: [0, 1], expect: 'attribute' },
+    { name: 'table above a double-quoted csv code include', source: '{table}\n{{ data.csv @code:"csv" }}\n', at: [0, 1], expect: 'attribute.builtin' },
+    { name: 'table above a single-quoted tsv code include', source: "{table}\n{{ data.tsv @code:'tsv' }}\n", at: [0, 1], expect: 'attribute.builtin' },
+    { name: 'empty-value table above a quoted csv code include', source: '{table=""}\n{{ data.csv @code:"csv" }}\n', at: [0, 1], expect: 'attribute.builtin' },
     { name: 'table above a plain csv include', source: '{table}\n{{ data.csv }}\n', at: [0, 1], expect: 'attribute' },
     /*
      * The attribute run at the end of a fence or div opener (tree-sitter-carve
