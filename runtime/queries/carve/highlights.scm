@@ -464,7 +464,7 @@
   (#eq? @attribute.builtin "table")
   (#any-of? @string "\"\"" "''")
   (#eq? @variable.parameter "@code")
-  (#any-of? @constant "csv" "tsv")
+  (#any-of? @constant "csv" "tsv" "\"csv\"" "\"tsv\"" "'csv'" "'tsv'")
   (#any-of? @label "csv" "tsv"))
 
 ; `{table}` at the end of a csv or tsv fence opener makes a table too (C2-B-255).
