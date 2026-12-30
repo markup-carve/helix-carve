@@ -156,7 +156,7 @@ jobs:
 
       - name: Every Helix query file is present and non-empty
         run: |
-          for q in highlights indents injections textobjects; do
+          for q in highlights indents injections textobjects tags spellcheck; do
             test -s "runtime/queries/carve/$q.scm" \
               || { echo "::error::missing or empty runtime/queries/carve/$q.scm"; exit 1; }
           done
@@ -265,6 +265,18 @@ jobs:
         env:
           TS_CWD: ${{ runner.temp }}/tree-sitter-carve
         run: node scripts/highlight-captures.mjs
+
+      - name: Check textobject and spell-check regions
+        working-directory: ${{ github.workspace }}
+        env:
+          TS_CWD: ${{ runner.temp }}/tree-sitter-carve
+        run: node scripts/region-captures.mjs
+
+      - name: Check snippet tags
+        working-directory: ${{ github.workspace }}
+        env:
+          TS_CWD: ${{ runner.temp }}/tree-sitter-carve
+        run: node scripts/snippet-tags.mjs
 
       - name: The sample documents parse without errors
         working-directory: ${{ runner.temp }}/tree-sitter-carve
