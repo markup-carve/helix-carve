@@ -8,6 +8,24 @@ Releases before 0.1.5 are described on the
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-30
+
+Helix opens the first Carve file faster, colors table headers and span marks more exactly, and selects blocks that selected nothing before.
+
+### Fixes
+
+- The first Carve file you open appears sooner: compiling the highlight query takes about 60% less work. The language and the `@code` option next to `{table}` keep their colors (#122).
+- The text of a `|=` header cell has the heading color, not only its marker. `|=123` is an ordinary cell, and `^` and `<` are colored only in a cell that holds nothing else, never in a `+` row (#125).
+- `{table}` and `{table=""}` above a csv or tsv include are colored as the builtin table attribute, also when the language is quoted (`@code:"csv"`) (#122, #128).
+- A long run of attribute lines above a csv or tsv block no longer slows highlighting down. `{table}` keeps its builtin color with up to eight attribute lines below it (#127).
+- Selecting around an empty code fence, div, quote or heading-only section selects that element. Table header rows are entries, and `mac` selects every kind of comment (#121).
+- Spell checking in Mitos skips trailing comments, comment lines inside a paragraph and cell attributes (#121).
+- The guide imports with `carve import --from gfm`, which reads Markdown tables, in place of the removed `carve migrate`. A source file that cannot be read leaves an existing target alone (#123, #129).
+- The guide names `pdfExportCommand`, the setting that turns the PDF action on, and `Ctrl-c` as the comment toggle (#123).
+- The sample puts each include directive on its own line, where Carve reads it (#124).
+
+**Full Changelog**: https://github.com/markup-carve/helix-carve/compare/0.2.2...0.2.3
+
 ## [0.2.2] - 2026-12-19
 
 Helix follows the tree-sitter-carve 0.2.2 grammar and colors attributes at the end of a fence or div opener.
