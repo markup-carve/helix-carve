@@ -354,12 +354,24 @@ const CASES = [
         at: [0, 17],
         expect: 'constant',
     },
+    { name: 'a trademark sign is typographic', source: 'Carve(tm) now\n', at: [0, 5], expect: 'punctuation.special' },
+    { name: 'a plus-minus sign is typographic', source: 'About +-5 percent\n', at: [0, 6], expect: 'punctuation.special' },
+    { name: 'the opening brace behind a table row', source: '| a |{.x}\n', at: [0, 5], expect: 'punctuation.bracket' },
+    { name: 'the closing brace behind a table row', source: '| a |{.x}\n', at: [0, 8], expect: 'punctuation.bracket' },
+    { name: 'a class behind a table row', source: '| a |{.x}\n', at: [0, 6], expect: 'type' },
+    { name: 'an id behind a table row', source: '| a |{#r}\n', at: [0, 6], expect: 'tag' },
+    { name: 'attributes behind emphasis', source: '/a/{.b}\n', at: [0, 3], expect: 'punctuation.bracket' },
+    {
+        name: 'the = of an unpadded last cell in a header row is text',
+        source: '|= Name |=123|\n| a | b |\n',
+        at: [0, 9],
+        expect: null,
+    },
     {
         name: 'a selector inside prose is a tag',
         source: 'See {{ chapters/intro.crv #intro }} here.\n',
         at: [0, 26],
         expect: 'tag',
-        pending: 'the grammar reads a directive inside prose, C2-N-002',
     },
     /*
      * The glued selector is the canonical spelling in section 19, and it is a

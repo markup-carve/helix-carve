@@ -219,6 +219,7 @@
   (en_dash)
   (em_dash)
   (quotation_marks)
+  (typographic_sign)
 ] @punctuation.special
 
 ; C2-I-115 and C2-I-117 color only complete arrow and comparison runs.
@@ -374,6 +375,10 @@
 
 ; The attribute run that ends a fence or div opener (C2-B-254).
 (opener_attributes
+  ["{" "}"] @punctuation.bracket)
+
+; The attribute run behind the closing pipe of a table row (C2-B-167).
+(table_row_attributes
   ["{" "}"] @punctuation.bracket)
 
 ; A `.foo` in an attribute block, and the colon fence's TYPE WORD. The second

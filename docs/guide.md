@@ -61,7 +61,7 @@ language-servers = ["carve-lsp"]
 
 [[grammar]]
 name = "carve"
-source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "666cc4e938886c028022036bc9a052f9bb631dd1" }
+source = { git = "https://github.com/markup-carve/tree-sitter-carve", rev = "5cd6038a2be155397931da201f9a15d085492914" }
 ```
 
 > The `rev` pins the commit of a tree-sitter-carve release. Take the queries and
@@ -97,6 +97,8 @@ Alternatively, set `HELIX_RUNTIME` to a directory that contains both
 ```bash
 npm i -g @markup-carve/carve-lsp
 ```
+
+The server needs Node.js 20.19 or later.
 
 `languages.toml` already declares it as `carve-lsp --stdio`. Skip this step and
 Helix simply reports the server as unavailable; highlighting, textobjects,
@@ -242,7 +244,7 @@ output.
 ### Import from Markdown or HTML
 
 Converting the other way uses `carve import`. It needs the `carve` CLI on PATH,
-installed with `npm install -g @markup-carve/carve` or
+installed with `npm install -g @markup-carve/carve` (Node.js 20.19 or later) or
 `cargo install carve-lang`.
 
 From Helix, with the `.md` file open:
