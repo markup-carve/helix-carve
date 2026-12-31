@@ -24,6 +24,11 @@ Helix opens the first Carve file faster, colors table headers and span marks mor
 - The guide names `pdfExportCommand`, the setting that turns the PDF action on, and `Ctrl-c` as the comment toggle (#123).
 - The sample puts each include directive on its own line, where Carve reads it (#124).
 
+### Improvements
+
+- Pin the tree-sitter-carve 0.2.3 grammar. Attributes after inline elements and behind a table row are colored, and an id behind a row shows in the symbol picker. `(tm)` and `+-` are colored as typographic signs, an include inside a line of text is text, and long lines, quotes and tables parse faster. Rebuild the grammar after installing (#130).
+- The guide names Node.js 20.19 as the minimum for `carve-lsp` and the npm `carve` command (#130).
+
 **Full Changelog**: https://github.com/markup-carve/helix-carve/compare/0.2.2...0.2.3
 
 ## [0.2.2] - 2026-12-19
